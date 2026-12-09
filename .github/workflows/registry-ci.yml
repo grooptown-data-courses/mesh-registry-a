@@ -1,0 +1,24 @@
+# CI of the mesh registry: runs on every pull request and on main.
+# A red check blocks the merge once branch protection is on (Settings > Branches > require "registry").
+name: registry
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/requirements.txt
+      - name: Contracts (ODCS v3.2.0), access files, automated global policies
+        run: python tools/validate_registry.py
+      - name: Governance group checks (policies/*.py, optional)
+        run: |
+          shopt -s nullglob
+          for p in policies/*.py; do echo "== $p"; python "$p" || exit 1; done

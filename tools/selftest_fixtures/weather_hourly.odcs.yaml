@@ -1,0 +1,134 @@
+# SELFTEST FIXTURE (tools/selftest.py): a pair product of Mesh A used to prove each CI rule.
+# Installed into products/a_energy/ of a TEMP copy of the registry by selftest.py (retargeted to Mesh B / C when a case
+# needs it); never part of the registry itself. Derived from the mobility worked example of fallback-products/.
+apiVersion: v3.2.0
+kind: DataContract
+id: 00000000-0000-4000-8000-000000000501
+name: weather_hourly
+version: 0.1.0
+status: active
+domain: environment
+dataProduct: weather_hourly
+tenant: telecom-mesh-2027
+tags:
+- example
+- a_energy
+- environment
+- weather
+description:
+  purpose: Hourly weather and air quality for Paris (one grid point at the city centre),
+    so that nobody else calls Open-Meteo (rate limit per IP address).
+  limitations: 'Frozen window 2026-11-10 to 2026-11-16 (UTC, 7 days). ONE point for
+    the whole city: area_insee = 75056 (the city), NOT a zone_id. Values are model
+    data (Open-Meteo), not station measurements.'
+  usage: 'Join through geo_zones_mapping (source_system insee_code, local_id 75056
+    -> the 20 arrondissements), then on hour_utc. Credit: ''Weather data by Open-Meteo.com''.'
+servers:
+- server: local
+  type: local
+  format: parquet
+  path: data/{model}.parquet
+  description: relative to next courses/data-mesh-project-kit/fallback-products/;
+    {model} = schema object name
+- server: prod
+  type: bigquery
+  project: 'example-teaching-project'
+  dataset: grp_a_energy_out
+schema:
+- name: weather_hourly
+  physicalName: weather_hourly
+  physicalType: table
+  description: One row per hour.
+  properties:
+  - name: hour_utc
+    logicalType: timestamp
+    description: Start of the hour, UTC
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+  - name: area_insee
+    logicalType: string
+    description: 75056 = city of Paris (city-level key, see geo_zones_mapping)
+    required: true
+    tags:
+    - shared-key
+    authoritativeDefinitions:
+    - type: referenceData
+      url: registry:a_governance/zones
+      description: INSEE commune code; joins the reference through geo_zones_mapping
+        (source_system insee_code)
+  - name: temperature_c
+    logicalType: number
+    description: Air temperature at 2 m, °C
+    quality:
+    - description: plausible for Paris
+      type: sql
+      query: SELECT COUNT(*) FROM weather_hourly WHERE temperature_c < -30
+        OR temperature_c > 50
+      mustBe: 0
+  - name: precipitation_mm
+    logicalType: number
+    description: Precipitation in the hour, mm
+    quality:
+    - description: never negative
+      type: sql
+      query: SELECT COUNT(*) FROM weather_hourly WHERE precipitation_mm <
+        0
+      mustBe: 0
+  - name: wind_speed_kmh
+    logicalType: number
+    description: Wind speed at 10 m, km/h
+  - name: relative_humidity_pct
+    logicalType: number
+    description: Relative humidity at 2 m, %
+  - name: pm2_5_ugm3
+    logicalType: number
+    description: PM2.5, µg/m³ (model)
+  - name: no2_ugm3
+    logicalType: number
+    description: NO2, µg/m³ (model)
+  quality:
+  - description: (hour_utc) is unique
+    type: sql
+    query: SELECT COUNT(*) FROM (SELECT hour_utc FROM weather_hourly GROUP
+      BY hour_utc HAVING COUNT(*) > 1)
+    dimension: uniqueness
+    mustBe: 0
+  - description: 24 rows per day of the window
+    type: sql
+    query: SELECT COUNT(*) FROM weather_hourly
+    dimension: completeness
+    mustBe: 168
+slaProperties:
+- property: frequency
+  value: 0
+  unit: d
+  description: 'frozen snapshot (selftest fixture)'
+- property: retention
+  value: 6
+  unit: m
+team:
+  name: a_energy
+  members:
+  - username: a_energy
+    role: product owner
+support:
+- channel: mesh-registry issues, label fallback
+  tool: ticket
+  url: 'https://github.com/example-org/mesh-registry/issues'
+customProperties:
+- property: licence
+  value: CC BY 4.0, source Open-Meteo.com (free API for non-commercial use); credit
+    'Weather data by Open-Meteo.com'
+- property: source
+  value: 'Open-Meteo forecast API (https://open-meteo.com/en/docs), hourly variables for
+    one grid point at the centre of Paris, frozen window 2026-11-10 to 2026-11-16; Open-Meteo
+    air-quality API, same point and window'
+- property: classification
+  value: public
+- property: snapshotWindow
+  value: 2026-11-10 to 2026-11-16 (UTC, 7 days)
+- property: fallbackFor
+  value: 'environment group products (OPTIONS D7: used only if the group''s product
+    is not live at M2)'
+contractCreatedTs: '2026-11-26T02:59:34Z'

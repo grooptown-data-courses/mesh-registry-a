@@ -1,0 +1,15 @@
+# access/<consumer group>.yaml: the products this group reads. Merged = granted (teacher's grant script).
+# File name = consumer group = your pair id in mesh.yaml (e.g. access/a_sport.yaml for pair a_sport of Mesh A).
+# Files starting with "_" are ignored by the CI. Example below: pair a_sport of Mesh A reads two products of
+# OTHER PAIRS OF THE SAME MESH (a pair never requests its own products; another mesh is refused, rule R5).
+# Point to a producer's product as soon as its contract is merged (M1): build on the mock generated from that
+# contract (templates/mock_from_contract.py), then switch to the real output port, without changing this file.
+reads:
+  - product: a_energy/energy_hourly              # <producer pair id>/<contract name> (= products/a_energy/energy_hourly.odcs.yaml)
+    version: "1.x"                               # major version you rely on (GP-4: a breaking change = new major)
+    use_case: "1. Do sports sessions move with the energy price? (hourly, per zone)"
+    issue: "#12"                                 # the accepted access-request issue
+  - product: a_health/zones                      # a reference product owned by a pair of the mesh (shared key zone_id, GP-3)
+    version: "1.x"
+    use_case: "join every product on zone_id"
+    issue: "#13"

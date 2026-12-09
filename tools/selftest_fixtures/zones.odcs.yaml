@@ -1,0 +1,180 @@
+# SELFTEST FIXTURE (tools/selftest.py): a pair product of Mesh A used to prove each CI rule.
+# Installed into products/a_governance/ of a TEMP copy of the registry by selftest.py (retargeted to Mesh B / C when a case
+# needs it); never part of the registry itself. Derived from the mobility worked example of fallback-products/.
+apiVersion: v3.2.0
+kind: DataContract
+id: 00000000-0000-4000-8000-000000000502
+name: zones
+version: 0.1.0
+status: active
+domain: governance
+dataProduct: zones
+tenant: telecom-mesh-2027
+tags:
+- example
+- a_governance
+- reference
+- geo
+description:
+  purpose: 'v0 of the shared zone key: one zone per Paris arrondissement (INSEE 75101-75120)
+    and per commune outside Paris, plus the mapping from every local identifier of
+    the fallback products (Vélib'' station, bike counter, traffic arc, IDFM stop area,
+    postcode, INSEE code) to that key.'
+  limitations: 'v0 is a starting point, not the answer. Known open problems
+    left to the governance group: (1) INSEE 75056 (city) maps to 20 zones: broadcast
+    or split is a decision; (2) postcodes are not INSEE codes (75016 vs 75116) and
+    only Paris postcodes are mapped; (3) points outside every Paris polygon inside
+    commune 75056 stay unmapped; (4) a stop area takes the most frequent commune of
+    its stops (border stations are approximate); (5) zones outside Paris are only
+    the communes seen in Vélib'' and IDFM data.'
+  usage: Join your local id to geo_zones_mapping (source_system, local_id) -> zone_id,
+    then to geo_zones. Report gaps as issues.
+servers:
+- server: local
+  type: local
+  format: parquet
+  path: data/{model}.parquet
+  description: relative to next courses/data-mesh-project-kit/fallback-products/;
+    {model} = schema object name
+- server: prod
+  type: bigquery
+  project: 'example-teaching-project'
+  dataset: grp_a_governance_out
+schema:
+- name: geo_zones
+  physicalName: geo_zones
+  physicalType: table
+  description: One row per zone.
+  properties:
+  - name: zone_id
+    logicalType: string
+    description: INSEE code of the arrondissement (Paris) or commune (elsewhere);
+      never 75056
+    required: true
+    primaryKey: true
+    primaryKeyPosition: 1
+    tags:
+    - shared-key
+    authoritativeDefinitions:
+    - type: canonicalUrl
+      url: https://www.insee.fr/fr/information/2560452
+      description: 'INSEE Code officiel géographique: commune and Paris arrondissement
+        codes'
+  - name: zone_name
+    logicalType: string
+    description: Name as published
+  - name: zone_level
+    logicalType: string
+    description: arrondissement | commune
+    required: true
+  - name: parent_insee
+    logicalType: string
+    description: 75056 for Paris arrondissements, NULL otherwise
+  - name: centroid_lon
+    logicalType: number
+    description: Arrondissements only (geom_x_y of the source)
+  - name: centroid_lat
+    logicalType: number
+    description: Arrondissements only
+  quality:
+  - description: (zone_id) is unique
+    type: sql
+    query: SELECT COUNT(*) FROM (SELECT zone_id FROM geo_zones GROUP BY zone_id HAVING
+      COUNT(*) > 1)
+    dimension: uniqueness
+    mustBe: 0
+  - description: 75056 is never a zone
+    type: sql
+    query: SELECT COUNT(*) FROM geo_zones WHERE zone_id = '75056'
+    dimension: conformity
+    mustBe: 0
+  - description: the 20 Paris arrondissements are there
+    type: sql
+    query: SELECT COUNT(*) FROM geo_zones WHERE zone_level = 'arrondissement'
+    mustBe: 20
+- name: geo_zones_mapping
+  physicalName: geo_zones_mapping
+  physicalType: table
+  description: One row per local identifier and zone (one-to-many only for the city
+    code 75056).
+  properties:
+  - name: source_system
+    logicalType: string
+    description: velib_station | bike_counter | traffic_arc | idfm_stop_area | postcode
+      | insee_code
+    required: true
+  - name: local_id
+    logicalType: string
+    description: Identifier in the source system
+    required: true
+  - name: zone_id
+    logicalType: string
+    description: Target zone (NULL = not mapped yet)
+    tags:
+    - shared-key
+    authoritativeDefinitions:
+    - type: canonicalUrl
+      url: https://www.insee.fr/fr/information/2560452
+      description: 'INSEE Code officiel géographique: commune and Paris arrondissement
+        codes'
+  - name: method
+    logicalType: string
+    description: How the mapping was made
+    required: true
+  - name: note
+    logicalType: string
+    description: Known issue
+  quality:
+  - description: no mapping to an unknown zone
+    type: sql
+    query: SELECT COUNT(*) FROM geo_zones_mapping m WHERE zone_id IS NOT NULL AND
+      zone_id NOT IN (SELECT zone_id FROM geo_zones)
+    dimension: consistency
+    mustBe: 0
+  - description: one zone per local id, except the city code 75056
+    type: sql
+    query: SELECT COUNT(*) FROM (SELECT source_system, local_id FROM geo_zones_mapping
+      WHERE NOT (source_system = 'insee_code' AND local_id = '75056') GROUP BY 1,
+      2 HAVING COUNT(*) > 1)
+    dimension: uniqueness
+    mustBe: 0
+  - description: less than 5% of local ids unmapped
+    type: sql
+    query: SELECT 100.0 * COUNT(*) FILTER (WHERE zone_id IS NULL) / COUNT(*) FROM
+      geo_zones_mapping
+    dimension: completeness
+    mustBeLessThan: 5
+slaProperties:
+- property: frequency
+  value: 0
+  unit: d
+  description: 'frozen snapshot (selftest fixture)'
+- property: retention
+  value: 6
+  unit: m
+team:
+  name: a_governance
+  members:
+  - username: a_governance
+    role: product owner
+support:
+- channel: mesh-registry issues, label fallback
+  tool: ticket
+  url: 'https://github.com/example-org/mesh-registry/issues'
+customProperties:
+- property: licence
+  value: 'ODbL 1.0 (source: Paris Data, Ville de Paris); a derived database made public
+    must be shared under ODbL (arrondissements, Vélib'', counters, traffic) + Licence
+    Ouverte v2.0 (IDFM zones-d-arrets)'
+- property: source
+  value: 'Paris Data (https://opendata.paris.fr) datasets arrondissements, velib-disponibilite-en-temps-reel,
+    comptage-velo-donnees-compteurs, comptages-routiers-permanents (ODbL); IDFM
+    (https://data.iledefrance-mobilites.fr) dataset zones-d-arrets (Licence Ouverte v2.0)'
+- property: classification
+  value: public
+- property: snapshotWindow
+  value: built 2026-11-26
+- property: fallbackFor
+  value: 'governance group: geo_zones v0 = starting point (BRIEF 3.3; the 75056 polyseme
+    is its first exercise)'
+contractCreatedTs: '2026-11-26T02:59:35Z'
