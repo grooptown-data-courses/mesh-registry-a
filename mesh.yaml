@@ -1,7 +1,8 @@
-# Registry of Mesh A (Telecom 2027: three meshes in parallel, A, B, C, BRIEF §3). Made by tools/new_mesh.py.
-# groups: one entry per pair (group of 2) of this mesh, id = <mesh letter>_<slug>, track = platform | governance | domain
-# (plan: 1 platform pair + 1 governance pair + 3 domain pairs). No student names here.
-# cross_mesh_reads: false = a group only consumes products of its own mesh (a council may ask the teacher to open it).
 mesh: A
 cross_mesh_reads: false
-groups: []
+groups:
+  - {id: a_platform, track: platform}
+  - {id: a_governance, track: governance}
+  - {id: a_energy, track: domain}
+  - {id: a_sport, track: domain}
+  - {id: a_health, track: domain}

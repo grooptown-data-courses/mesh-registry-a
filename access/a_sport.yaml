@@ -1,0 +1,3 @@
+reads:
+  - product: a_energy/weather_hourly
+    use_case: CI test of the registry
