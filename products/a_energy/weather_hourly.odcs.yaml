@@ -5,7 +5,7 @@ apiVersion: v3.2.0
 kind: DataContract
 id: 00000000-0000-4000-8000-000000000501
 name: weather_hourly
-version: v1
+version: 1.0.0
 status: active
 domain: environment
 dataProduct: weather_hourly
