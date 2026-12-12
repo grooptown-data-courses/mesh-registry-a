@@ -48,7 +48,8 @@ def main(argv=None):
     # this script, README.md already is the student README (no README-student.md to install).
     if (a.out / "README-student.md").is_file():
         (a.out / "README-student.md").replace(a.out / "README.md")
-    filled = sorted(str(d.relative_to(a.out)) for d in (a.out / "products").iterdir() if d.is_dir())
+    filled = sorted(str(d.relative_to(a.out)) for d in (a.out / "products").iterdir()
+                    if d.is_dir() and not d.name.startswith("_"))   # _template/ = the CHARTER.md template
     if filled:
         print(f"WARN copied from a registry that already holds products ({', '.join(filled)}): "
               "make new registries from the skeleton of the teacher kit")

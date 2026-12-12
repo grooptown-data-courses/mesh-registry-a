@@ -4,13 +4,14 @@ The **shared Git repository of one data mesh** of the Data Mesh project: every p
 of its data products here, asks here to read the products of other pairs, and records here the decisions and the
 minutes of the mesh council. A CI checks every pull request: **a pull request that breaks a rule cannot be merged.**
 
-Each mesh (A, B, C) has its own registry, made from the same template. A test registry with the same files lets you
-try the CI before the project starts.
+Each mesh (A, B, C) has its own registry, made from the same template. To try the CI before the project starts, run
+it on your laptop (below).
 
 ## What is in it
 
 ```
 products/<pair>/<name>.odcs.yaml   one data contract (ODCS v3.2.0) per output port; folder = your pair id, file name = contract name
+products/<pair>/CHARTER.md         your pair's charter (copy products/_template/CHARTER.md): who owns what, rhythm, definition of done
 access/<pair>.yaml                 the products your pair reads (merged = granted); access/_example.yaml shows the format
 decisions/ADR-NNN-title.md         decision records of the council (copy ADR-000-template.md)
 councils/YYYY-MM-DD.md             minutes of each council (copy _TEMPLATE.md); boards/ = the exported council board
@@ -26,7 +27,9 @@ of your warehouse dataset (underscores, because BigQuery dataset names cannot co
 
 ## How to work with it
 
-1. **Join the mesh (M0):** add your pair to `mesh.yaml` (`id` + `track`) in your charter pull request.
+1. **Join the mesh (M0): your charter pull request** = your pair's line in `mesh.yaml` (`id` + `track`, + `domain`
+   when you know it) and `products/<your pair>/CHARTER.md`, copied from `products/_template/CHARTER.md` (one page:
+   who owns what, meeting rhythm, definition of done, how you reach each other, how you decide inside the pair).
 2. **Publish a contract (M1):** add `products/<your pair>/<name>.odcs.yaml`. Start from the exemplar contract given
    with the project brief; `team.name` must be your pair id and the file name must be the contract `name`.
 3. **Read another pair's product:** open an *access request* issue, then a pull request on `access/<your pair>.yaml`

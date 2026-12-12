@@ -44,7 +44,7 @@ def clean_copy(dst):
     if (yaml.safe_load((dst / "mesh.yaml").read_text(encoding="utf-8")) or {}).get("mesh"):
         (dst / "mesh.yaml").write_text(SKELETON_MESH, encoding="utf-8")
     for d in (dst / "products").iterdir():
-        if d.is_dir():
+        if d.is_dir() and not d.name.startswith("_"):     # keep products/_template/ (CHARTER.md template)
             shutil.rmtree(d)
     for f in (dst / "access").glob("*.yaml"):
         if f.name != "_example.yaml":
@@ -218,9 +218,10 @@ def main():
                             "--groups", groups], check=True, capture_output=True)
             r = subprocess.run([sys.executable, "-I", str(out / "tools" / "validate_registry.py")], capture_output=True, text=True)
             ok = (r.returncode == 0 and f"mesh {mesh}: 0 contract(s)" in r.stdout and (out / "councils" / "_TEMPLATE.md").is_file()
-                  and (out / "councils" / "README.md").is_file() and not (out / "products" / "teacher").exists())
+                  and (out / "councils" / "README.md").is_file() and not (out / "products" / "teacher").exists()
+                  and (out / "products" / "_template" / "CHARTER.md").is_file())
             bad += not ok
-            print(f"{'PASS' if ok else 'FAIL'}  new_mesh.py --mesh {mesh}: registry made with councils/, no products/teacher/, CI green (exit {r.returncode})")
+            print(f"{'PASS' if ok else 'FAIL'}  new_mesh.py --mesh {mesh}: registry made with councils/, products/_template/CHARTER.md, no products/teacher/, CI green (exit {r.returncode})")
             if not ok:
                 print(r.stdout)
     # A fourth mesh is refused by new_mesh.py (three meshes only)
