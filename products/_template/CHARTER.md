@@ -1,10 +1,21 @@
 # Charter of pair `<pair id>` (Mesh <A/B/C>)
 
 *Copy this file to `products/<pair id>/CHARTER.md` in your mesh registry and fill every `<...>`. One page is enough.
-It is part of your charter pull request (with your line in `mesh.yaml`), merged by Sun 24/01, 23:59.
+It is part of your charter pull request (with your entry in `mesh.yaml`), merged by Sun 24/01, 23:59.
 Public repository: GitHub logins only, no e-mail, no phone number, no surname.*
 
+<!-- Every section has a complete EXAMPLE in a comment (invented pair a_energy). Write yours outside the comments, then delete them. -->
+
 ## 1. Who we are
+<!-- EXAMPLE
+| | |
+|---|---|
+| Pair id | `a_energy` |
+| Track | domain |
+| Domain or service | electricity consumption of the French regions, hour by hour |
+| Members (GitHub logins) | `@student-a`, `@student-b` |
+| Council delegate until M2 | `@student-a` |
+-->
 | | |
 |---|---|
 | Pair id | `<pair id>` (e.g. `a_energy`): your folder in `products/`, your access file, the stem of your datasets |
@@ -15,6 +26,18 @@ Public repository: GitHub logins only, no e-mail, no phone number, no surname.*
 
 ## 2. Who owns what
 Each item has **one owner** (the other reviews). Change the rows to fit your track.
+<!-- EXAMPLE
+| Item | Owner | Reviewer |
+|---|---|---|
+| Ingestion of the source (regional eCO2mix file) | `@student-b` | `@student-a` |
+| dbt models and tests | `@student-a` | `@student-b` |
+| Contracts (ODCS) and their versions | `@student-a` | `@student-b` |
+| Access requests and incidents (answer within 2 working days) | `@student-b` | `@student-a` |
+| Dashboard / video / report | `@student-b` | `@student-a` |
+
+Rows of a platform pair: template repository, shared CI, DAG factory, onboarding guide, mesh VM.
+Rows of a governance pair: rules and their checks, catalog, council agenda and minutes, scorecard.
+-->
 
 | Item | Owner | Reviewer |
 |---|---|---|
@@ -27,8 +50,13 @@ Each item has **one owner** (the other reviews). Change the rows to fit your tra
 Both of you must be able to explain every part of the repositories, the other's part too.
 
 ## 3. Meeting rhythm
+<!-- EXAMPLE
+- Pair check-in: 15 min every Monday and Thursday, 18:00, online; one hour together on Saturday morning before a milestone.
+The mesh council line below has no blank: keep it as it is.
+-->
 - Pair check-in: <e.g. 15 min every Monday and Thursday, 18:00, online>.
-- Mesh council: the slot your mesh chose at council #1; the delegate prepares "done · blocked · what we need from whom".
+- Mesh council: one of us attends every weekly council, at the slot written in the minutes of council #1 (`councils/`).
+  Delegate: see §1; the other replaces them if needed. The delegate prepares "done · blocked · what we need from whom".
 
 ## 4. Definition of done (for any piece of work)
 - [ ] merged through a pull request reviewed by the other member;
@@ -37,10 +65,16 @@ Both of you must be able to explain every part of the repositories, the other's 
 - [ ] one line in `CONTRIBUTIONS.md` with the link.
 
 ## 5. How we reach each other
+<!-- EXAMPLE
+Our private chat, read every day; answer within 24 h on working days. The mesh reaches us in the mesh channel or by an issue with the label a_energy.
+-->
 <the channel you both read every day, e.g. a private chat; expected answer time, e.g. within 24 h on working days>.
 Not here: no phone number or e-mail in this file.
 
 ## 6. How we decide inside the pair
+<!-- EXAMPLE
+The owner of an item decides on it after hearing the reviewer. Still not agreed: next check-in, 10 minutes, then the owner's choice. A choice that touches a consumer goes to the mesh council.
+-->
 <e.g. the owner of an item decides on it; a disagreement is settled in the next check-in; still stuck: ask the mesh
 council, then Thibaut by e-mail.> If one of us stops working on the project, the other tells the governance pair at
 once (BRIEF §7).

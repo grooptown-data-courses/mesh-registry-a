@@ -45,6 +45,9 @@ schema:
   physicalName: geo_zones
   physicalType: table
   description: One row per zone.
+  customProperties:
+  - property: size_mb
+    value: 1
   properties:
   - name: zone_id
     logicalType: string
@@ -97,6 +100,9 @@ schema:
   physicalType: table
   description: One row per local identifier and zone (one-to-many only for the city
     code 75056).
+  customProperties:
+  - property: size_mb
+    value: 1
   properties:
   - name: source_system
     logicalType: string

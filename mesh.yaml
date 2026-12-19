@@ -4,4 +4,23 @@
 # cross_mesh_reads: false = a group only consumes products of its own mesh (a council may ask the teacher to open it).
 mesh: A
 cross_mesh_reads: false
+# --- EXAMPLE of a finished list: the 5 pairs of the mesh, invented. Yours goes below, without the "# " ---
+# First pair to fill it: replace `groups: []` by `groups:` (without the []), then add your lines under it.
+# Every pair: add ONLY your own entry (2 or 3 lines), indented as here. Pair ids only, no student names.
+#
+# groups:
+#   - id: a_platform          # required: <mesh letter>_<slug>, lowercase letters, digits, underscore; used once
+#     track: platform         # required: platform | governance | domain (1 platform, 1 governance, 3 domain per mesh)
+#   - id: a_governance
+#     track: governance       # platform and governance pairs: no `domain` line
+#   - id: a_energy            # = your folder products/a_energy/ and your access file access/a_energy.yaml
+#     track: domain
+#     domain: "electricity consumption per region"   # domain pairs only, one line; optional until you know it
+#   - id: a_air
+#     track: domain
+#     domain: "air quality in large cities"
+#   - id: a_health
+#     track: domain
+#     domain: "access to general practitioners"
+# --- end of the example ---
 groups: []

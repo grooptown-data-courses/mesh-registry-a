@@ -126,6 +126,8 @@ customProperties:
     air-quality API, same point and window'
 - property: classification
   value: public
+- property: size_mb
+  value: 0.1
 - property: snapshotWindow
   value: 2026-11-10 to 2026-11-16 (UTC, 7 days)
 - property: fallbackFor
