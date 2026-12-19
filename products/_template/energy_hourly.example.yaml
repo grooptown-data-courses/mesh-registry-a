@@ -1,0 +1,88 @@
+# COMPLETE EXAMPLE of a data contract (ODCS v3.2.0): every block filled in, one comment per field.
+# Invented pair a_energy of Mesh A, real open data. It passes the registry CI as it is (tools/selftest.py proves it).
+# How to use it: copy it to products/<your pair id>/<name>.odcs.yaml, then replace every value by yours. The CI ignores
+# this file because its name does not end with .odcs.yaml.
+apiVersion: v3.2.0                         # required, do not change
+kind: DataContract                         # required, do not change
+id: 5d0c7f0e-6f0b-4b39-8f0a-2a1b7c9e4d10   # required, unique: python3 -c "import uuid; print(uuid.uuid4())"
+name: energy_hourly                        # = file name without .odcs.yaml (R2); lowercase, digits, underscore
+version: 0.1.0                             # MAJOR.MINOR.PATCH (GP-4); 0.x = draft until M2
+status: draft                              # draft | active | deprecated
+domain: energy                             # your domain, one or two words
+dataProduct: regional_electricity          # the product this output port belongs to (may be = name)
+description:                               # optional for the schema, asked by the brief
+  purpose: Hourly electricity consumption of each French region, for pairs that compare it with weather, air or activity.
+  limitations: Mainland regions without Corsica. The most recent months may still be corrected by the source.
+  usage: Join on region_code and hour_utc. avg_consumption_mw is a power, average it over time, do not sum it.
+schema:                                    # one object per table you publish
+  - name: energy_hourly                    # table name
+    physicalType: table                    # table | view
+    description: One row per region and hour (UTC).      # the grain: what ONE row is
+    customProperties:
+      - property: size_mb                  # required (GP-9): expected size in BigQuery, in MB, > 0 and <= 100
+        value: 5                           # 12 regions x 24 h x 365 days = about 105,000 rows a year of about 45 bytes
+    properties:                            # the columns, at least 3
+      - name: region_code
+        logicalType: string                # string | date | timestamp | time | number | integer | boolean | object | array
+        physicalType: STRING               # the BigQuery type
+        required: true                     # true = never NULL
+        primaryKey: true                   # part of the key of a row
+        primaryKeyPosition: 1
+        description: INSEE code of the region, e.g. 11 for Ile-de-France
+        examples: ["11", "84", "93"]       # optional; the mock generator uses them
+        tags: [shared-key]                 # only on a key other pairs join on (GP-3); then say where it comes from:
+        authoritativeDefinitions:
+          - type: canonicalUrl             # official identifier = https URL; a product of your mesh = type referenceData
+            url: https://www.insee.fr/fr/information/2560452        # + url registry:a_governance/<product>
+      - name: hour_utc
+        logicalType: timestamp
+        physicalType: TIMESTAMP
+        required: true
+        primaryKey: true
+        primaryKeyPosition: 2
+        description: Start of the hour, UTC (GP-2)
+        # partitioned: true                # required on the date column only when size_mb > 10 (GP-9)
+        # partitionKeyPosition: 1
+      - name: avg_consumption_mw
+        logicalType: number
+        physicalType: FLOAT64
+        required: true
+        description: Mean of the half-hourly consumption values of the hour, in MW
+      - name: n_points
+        logicalType: integer
+        physicalType: INT64
+        required: true
+        description: Number of half-hourly values in the hour (2 = complete)
+    quality:                               # at least 2 rules of type sql (GP-5); each query returns ONE number
+      - description: consumption is never negative
+        dimension: conformity              # accuracy | completeness | conformity | consistency | coverage | timeliness | uniqueness
+        type: sql
+        query: SELECT COUNT(*) FROM energy_hourly WHERE avg_consumption_mw < 0
+        mustBe: 0                          # or mustBeLessThan, mustBeGreaterThan ...
+      - description: no duplicate (region_code, hour_utc)
+        dimension: uniqueness
+        type: sql
+        query: SELECT COUNT(*) - COUNT(DISTINCT CONCAT(region_code, '|', CAST(hour_utc AS STRING))) FROM energy_hourly
+        mustBe: 0
+slaProperties:                             # at least 1 (GP-5)
+  - property: frequency                    # how often the table is rebuilt; latency = delay after the event (live sources only)
+    value: 1
+    unit: d                                # h = hours, d = days, m = months, y = years
+team:
+  name: a_energy                           # your pair id = your folder in products/ (R2)
+  members:                                 # GitHub logins only, no e-mail
+    - username: student-a
+      role: product owner
+    - username: student-b
+      role: data engineer
+support:                                   # optional: where consumers ask
+  - channel: issues of this registry, label a_energy
+    tool: ticket
+    url: https://github.com/grooptown-data-courses/mesh-registry-a/issues
+customProperties:
+  - property: source                       # required (GP-6): the EXACT file, dataset or API; upstream products: registry:<pair>/<product>
+    value: "https://odre.opendatasoft.com/explore/dataset/eco2mix-regional-cons-def/ (RTE, regional eCO2mix)"
+  - property: licence                      # required (GP-6): the licence of that source
+    value: Licence Ouverte 2.0 (Etalab)
+  - property: classification               # optional: public | internal (personal data is refused, GP-7)
+    value: public

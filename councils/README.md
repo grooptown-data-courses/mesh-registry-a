@@ -1,10 +1,14 @@
 # councils/: minutes of the mesh council
 
 One file per council, `YYYY-MM-DD.md` (the date of the council), copied from `_TEMPLATE.md` and merged by PR
-**within 24 h** by the governance pair (Telecom 2027 Data Mesh project, BRIEF §5, `templates/COUNCIL-KIT.md` of the
-teacher kit). Councils #1–#3 are in class (22/01, 25/01, 26/01); #4–#6 are weekly, organised and chaired by the
-governance pair (weeks of 01/02, 08/02, 15/02). Thibaut does not attend the weekly councils: he reads these minutes and
-answers blocking questions by e-mail.
+**within 24 h** by the governance pair. Only council #1 (Fri 22/01) has longer: **by Sun 24/01, 23:59**, like the
+charter PRs. (Telecom 2027 Data Mesh project, BRIEF §5, `templates/COUNCIL-KIT.md` of the teacher kit.)
+Councils #1–#3 are in class (22/01, 25/01, 26/01); #4–#6 are weekly, organised and chaired by the governance pair
+(weeks of 01/02, 08/02, 15/02). Thibaut does not attend the weekly councils: he reads these minutes and answers
+blocking questions by e-mail.
+
+**Weekly slot and place:** written once, in the minutes of council #1 (`councils/2027-01-22.md`, line `Weekly slot and
+place`). The pair charters point to it and do not copy it. If your mesh changes its slot for good, update that line by PR.
 
 The registry CI (`tools/validate_registry.py`, rule R6) checks every `councils/*.md` except `README.md` and files
 starting with `_`: the name is `YYYY-MM-DD.md` (a second council the same day: `YYYY-MM-DD-2.md`), the headings

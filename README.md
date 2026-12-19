@@ -11,6 +11,7 @@ it on your laptop (below).
 
 ```
 products/<pair>/<name>.odcs.yaml   one data contract (ODCS v3.2.0) per output port; folder = your pair id, file name = contract name
+products/_template/*.example.yaml  one complete contract, every field commented: copy it, then replace the values
 products/<pair>/CHARTER.md         your pair's charter (copy products/_template/CHARTER.md): who owns what, rhythm, definition of done
 access/<pair>.yaml                 the products your pair reads (merged = granted); access/_example.yaml shows the format
 decisions/ADR-NNN-title.md         decision records of the council (copy ADR-000-template.md)
@@ -27,18 +28,23 @@ of your warehouse dataset (underscores, because BigQuery dataset names cannot co
 
 ## How to work with it
 
-1. **Join the mesh (M0): your charter pull request** = your pair's line in `mesh.yaml` (`id` + `track`, + `domain`
-   when you know it) and `products/<your pair>/CHARTER.md`, copied from `products/_template/CHARTER.md` (one page:
+1. **Join the mesh (M0): your charter pull request** = your pair's entry in `mesh.yaml` (`id` + `track`, + `domain`
+   when you know it; the file shows the finished list of 5 pairs in a comment) and `products/<your pair>/CHARTER.md`, copied from `products/_template/CHARTER.md` (one page:
    who owns what, meeting rhythm, definition of done, how you reach each other, how you decide inside the pair).
-2. **Publish a contract (M1):** add `products/<your pair>/<name>.odcs.yaml`. Start from the exemplar contract given
-   with the project brief; `team.name` must be your pair id and the file name must be the contract `name`.
+2. **Publish a contract (M1):** add `products/<your pair>/<name>.odcs.yaml`. Start from the complete example
+   `products/_template/energy_hourly.example.yaml`; `team.name` must be your pair id and the file name must be the contract `name`.
 3. **Read another pair's product:** open an *access request* issue, then a pull request on `access/<your pair>.yaml`
    that cites the issue. You can build against a mock generated from the producer's contract until its real output
    port is live.
 4. **Change a contract:** semantic versions; a breaking change is a new major version (open a *change request*).
-5. **Council:** the governance pair merges the minutes `councils/YYYY-MM-DD.md` within 24 hours; a decision that
-   changes a rule is an ADR in `decisions/`.
+5. **Council:** the governance pair merges the minutes `councils/YYYY-MM-DD.md` within 24 hours (council #1: by
+   Sun 24/01, 23:59); a decision that changes a rule is an ADR in `decisions/`.
 6. **Something broke:** open an *incident* issue.
+
+**Every file you fill has a complete example**, in a comment or next to it: `mesh.yaml`, `access/_example.yaml`,
+`products/_template/`, `councils/_TEMPLATE.md`, `decisions/ADR-000-template.md`, `policies/README.md` (a new rule with
+its check and its bad example) and the issue templates. In Markdown files the examples are HTML comments: you see them
+when you edit the file, not on the rendered page.
 
 ## Run the CI on your laptop before you push
 
@@ -48,6 +54,16 @@ python3 -m pip install -r tools/requirements.txt
 python3 tools/validate_registry.py                  # "OK" and exit 0, or one line per error
 python3 tools/selftest.py                           # optional: "SELFTEST OK"
 ```
+
+**`git conflict markers left`?** Two pairs changed the same lines, often in `mesh.yaml`. Open the file at the line the
+message gives, keep **both** entries, delete the three marker lines (`<<<<<<<`, `=======`, `>>>>>>>`), then run the CI again.
+
+**`groups[2] ... must be "id: ..." + "track: ..."`?** An entry is written as plain text (`- a_energy`). Write
+`- id: a_energy`, then `track: domain` on the next line, aligned with `id`. Entries count from 0: `groups[2]` is the third one.
+
+**`wrong shape: fix the R1 errors first`?** A contract has plain text where a list or a block of fields is expected, for
+example `properties: hour_utc`. The `R1` line gives the place: `schema/0/properties` is the `properties` of the first table.
+Compare with `products/_template/energy_hourly.example.yaml`, fix it, then run the CI again: the other rules are checked then.
 
 ## The checks
 
@@ -64,6 +80,18 @@ python3 tools/selftest.py                           # optional: "SELFTEST OK"
 | GP-5 | at least 1 SLA property and 2 executable (`sql`) quality rules |
 | GP-6 | `customProperties` give the exact `source` and its `licence`; a product derived from an ODbL product of the registry is itself ODbL (share-alike) |
 | GP-7 | no column classified as personal data (`restricted`, `personal`, `pii`) |
+| GP-9 | **size**: every output port table declares its expected size in `customProperties` → `size_mb` (MB, at most **100**); a table above 10 MB is partitioned by date (`partitioned: true` on its date column). Why: BigQuery runs on the teacher's project with one daily budget shared by the whole class, so BigQuery holds only small, aggregated output ports |
+
+**Declaring the size (GP-9).** ODCS v3.2.0 has no size field, so it is a custom property, on each table (schema
+object) or once at the top level of the contract when it has one table:
+
+```yaml
+schema:
+  - name: observations_daily
+    customProperties:
+      - property: size_mb
+        value: 5            # expected size of this table in BigQuery, in MB (<= 100)
+```
 
 The governance pair owns the list of global policies (`policies/README.md`) and can add checks as `policies/*.py`
 (each with a bad example that makes it fail); the CI runs them on every pull request.
