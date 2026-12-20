@@ -76,5 +76,5 @@ Not here: no phone number or e-mail in this file.
 The owner of an item decides on it after hearing the reviewer. Still not agreed: next check-in, 10 minutes, then the owner's choice. A choice that touches a consumer goes to the mesh council.
 -->
 <e.g. the owner of an item decides on it; a disagreement is settled in the next check-in; still stuck: ask the mesh
-council, then Thibaut by e-mail.> If one of us stops working on the project, the other tells the governance pair at
+council, whose answer is final.> If one of us stops working on the project, the other tells the governance pair at
 once (BRIEF §7).

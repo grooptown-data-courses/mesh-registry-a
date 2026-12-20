@@ -12,13 +12,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0        # full history: a breaking-change check can compare a contract with the one on main
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install -r tools/requirements.txt
       - name: Contracts (ODCS v3.2.0), access files, automated global policies
         run: python tools/validate_registry.py
+      - name: Read rights after the merge (dry run, for the reviewer)
+        run: python tools/apply_access.py
       - name: Governance group checks (policies/*.py, optional)
+        # policies/requirements.txt (optional) = the Python packages of your checks
         run: |
+          if [ -f policies/requirements.txt ]; then pip install -r policies/requirements.txt; fi
           shopt -s nullglob
           for p in policies/*.py; do echo "== $p"; python "$p" || exit 1; done

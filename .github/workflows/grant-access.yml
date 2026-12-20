@@ -1,0 +1,52 @@
+# After a merge on main: gives in BigQuery the read rights written in access/*.yaml (tools/apply_access.py).
+# An entry added = the pair can read; an entry removed = the right is removed. Run by hand: Actions > grant-access > Run workflow.
+# No key anywhere: GitHub proves which repository and workflow is running (OIDC), Google gives a token of a few minutes.
+# Google accepts only THIS file, on main, in this repository. The job is skipped until the teacher has done the setup
+# (organisation variable MESH_GCP_PROJECT_NUMBER).
+name: grant-access
+on:
+  push:
+    branches: [main]
+    paths: ["access/**", "mesh.yaml"]
+  workflow_dispatch:
+concurrency:
+  group: grant-access
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  grant:
+    if: vars.MESH_GCP_PROJECT_NUMBER != '' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GCP_PROJECT: grooptown-dbt-tp
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/requirements.txt
+      - name: Mesh letter of this repository (mesh-registry-a -> a)
+        id: mesh
+        run: echo "letter=${GITHUB_REPOSITORY##*-}" >> "$GITHUB_OUTPUT"
+      - name: Google token (no key, 10 minutes)
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/${{ vars.MESH_GCP_PROJECT_NUMBER }}/locations/global/workloadIdentityPools/mesh-registries/providers/mesh-${{ steps.mesh.outputs.letter }}
+          service_account: mesh-${{ steps.mesh.outputs.letter }}-granter@${{ env.GCP_PROJECT }}.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_lifetime: 600s
+          access_token_scopes: https://www.googleapis.com/auth/bigquery
+          create_credentials_file: false
+      - name: Make BigQuery match access/*.yaml
+        env:
+          BQ_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          LH_CONFIRM_PROJECT: ${{ env.GCP_PROJECT }}
+        run: python -I tools/apply_access.py --apply --project "$GCP_PROJECT"
