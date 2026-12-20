@@ -13,14 +13,16 @@ it on your laptop (below).
 products/<pair>/<name>.odcs.yaml   one data contract (ODCS v3.2.0) per output port; folder = your pair id, file name = contract name
 products/_template/*.example.yaml  one complete contract, every field commented: copy it, then replace the values
 products/<pair>/CHARTER.md         your pair's charter (copy products/_template/CHARTER.md): who owns what, rhythm, definition of done
-access/<pair>.yaml                 the products your pair reads (merged = granted); access/_example.yaml shows the format
+access/<pair>.yaml                 the products your pair reads (merged = right given); access/_example.yaml shows the format
 decisions/ADR-NNN-title.md         decision records of the council (copy ADR-000-template.md)
 councils/YYYY-MM-DD.md             minutes of each council (copy _TEMPLATE.md); boards/ = the exported council board
 policies/                          the global policies of the mesh (README) + extra checks policies/*.py by the governance pair
 mesh.yaml                          which mesh this is (A, B or C) and its pairs: id + track (platform, governance, domain); no names
 tools/validate_registry.py         the CI: the checks listed below
 tools/selftest.py                  proves that each check fails on a bad example
-.github/                           the CI workflow `registry` + issue templates: access request, change request, incident
+tools/apply_access.py              gives the read rights written in access/ (run by the workflow grant-access after each merge)
+SCORECARD.md                       the mesh scorecard, written by the governance pair (M3 and end of the project)
+.github/                           the workflows `registry` (CI) and `grant-access` + issue templates: access request, change request, incident
 ```
 
 Your **pair id** is `<mesh letter>_<slug>`, lowercase, for example `a_energy` or `c_governance`. It is also the stem
@@ -34,7 +36,8 @@ of your warehouse dataset (underscores, because BigQuery dataset names cannot co
 2. **Publish a contract (M1):** add `products/<your pair>/<name>.odcs.yaml`. Start from the complete example
    `products/_template/energy_hourly.example.yaml`; `team.name` must be your pair id and the file name must be the contract `name`.
 3. **Read another pair's product:** open an *access request* issue, then a pull request on `access/<your pair>.yaml`
-   that cites the issue. You can build against a mock generated from the producer's contract until its real output
+   that cites the issue. The **producer** (a student of the pair you want to read) approves it. After the merge you can
+   read its BigQuery dataset within a few minutes (next section). You can build against a mock generated from the producer's contract until its real output
    port is live.
 4. **Change a contract:** semantic versions; a breaking change is a new major version (open a *change request*).
 5. **Council:** the governance pair merges the minutes `councils/YYYY-MM-DD.md` within 24 hours (council #1: by
@@ -45,6 +48,24 @@ of your warehouse dataset (underscores, because BigQuery dataset names cannot co
 `products/_template/`, `councils/_TEMPLATE.md`, `decisions/ADR-000-template.md`, `policies/README.md` (a new rule with
 its check and its bad example) and the issue templates. In Markdown files the examples are HTML comments: you see them
 when you edit the file, not on the rendered page.
+
+## Read rights: what happens after the merge of an access pull request
+
+The workflow **`grant-access`** reads `mesh.yaml` and `access/*.yaml` and makes BigQuery match them: both students of the
+consumer pair can read the dataset `grp_<producer pair>_out`. Nobody asks the teacher, and the platform pair has no special right.
+
+- **Reviewer:** only the producer approves an access pull request. The `registry` check prints who will read what (step
+  "Read rights after the merge").
+- **Stop reading a product:** remove its entry by pull request; the right is removed too.
+- **The right does not arrive?** Open **Actions > grant-access**, last run. `waiting` = a dataset does not exist yet: run it
+  again later with **Run workflow**. `STOP` = a file to fix, the line says which one. `FAILED`, twice in a row = e-mail the teacher.
+- It gives and removes **read** rights on output datasets only. No e-mail address is written in this repository or in the logs.
+
+To see the plan on your laptop (no network, nothing changes):
+
+```bash
+python3 tools/apply_access.py
+```
 
 ## Run the CI on your laptop before you push
 
@@ -94,7 +115,8 @@ schema:
 ```
 
 The governance pair owns the list of global policies (`policies/README.md`) and can add checks as `policies/*.py`
-(each with a bad example that makes it fail); the CI runs them on every pull request.
+(each with a bad example that makes it fail); the CI runs them on every pull request. A check needs a Python package? Add
+it to `policies/requirements.txt`. To compare with the contract on `main` (breaking changes), the CI has the full Git history.
 
 ## Rules of the repository
 

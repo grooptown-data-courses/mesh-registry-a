@@ -1,4 +1,5 @@
-# access/<consumer pair>.yaml: the products this pair reads. Merged = granted (teacher's grant script).
+# access/<consumer pair>.yaml: the products this pair reads. Reviewed by the producer; once merged, the
+# workflow grant-access gives both students of the pair the right to read the producer's dataset. Entry removed = right removed.
 # File name = your pair id in mesh.yaml (e.g. access/a_air.yaml for pair a_air of Mesh A). Copy this file, keep `reads:`,
 # replace the entries. Files starting with "_" are ignored by the CI.
 #

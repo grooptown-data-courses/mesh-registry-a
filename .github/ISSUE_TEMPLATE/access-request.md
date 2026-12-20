@@ -17,4 +17,4 @@ labels: access
 **Columns you need** (data minimisation):
 **Until** (end of project by default):
 
-Producer: accept or refuse with a reason within 2 working days. Once accepted, the consumer opens a pull request that adds the entry to `access/<consumer>.yaml` (link it here); the grant is applied by the teacher's script after the merge.
+Producer: accept or refuse with a reason within 2 working days. Once accepted, the consumer opens a pull request that adds the entry to `access/<consumer>.yaml` (link it here) and the **producer approves that pull request**. After the merge, the workflow `grant-access` gives the read right in BigQuery by itself.

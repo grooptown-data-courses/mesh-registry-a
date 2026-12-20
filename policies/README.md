@@ -12,7 +12,7 @@ Start from the proposal of the brief (§5). Already automated in `tools/validate
 | GP-5 | ≥ 1 freshness SLA and ≥ 2 executed quality rules | count of SLA properties and of `sql` quality rules |
 | GP-6 | Every contract names its exact source (file, dataset or API endpoint; upstream products as `registry:<group>/<product>`) and the source licence; a product derived from ODbL data is published under ODbL (share-alike) | `customProperties` → `licence` and `source` both present; a product whose `source` names an ODbL product of the registry must say ODbL in its `licence`. Derivation from an ODbL **external** source is checked by reading the contract (not automatable) |
 | GP-7 | No personal data in output ports | no column classified `restricted` / `personal` / `pii` |
-| GP-8 | Only output ports are consumed across groups | IAM grants by the teacher's script (not checkable here) |
+| GP-8 | Only output ports are consumed across groups | read rights given only by the workflow `grant-access`, from `access/*.yaml` (not checkable in a contract) |
 | GP-9 | **Size**: BigQuery holds only aggregated output ports, each table ≤ 100 MB, partitioned by date above 10 MB (the class shares one daily BigQuery budget on the teacher's project). Set by the teacher: a council may lower the limit, not raise it | `customProperties` → `size_mb` on every table (schema object) or once at the top level: a number, > 0 and ≤ 100; above 10 the table has a property with `partitioned: true` |
 
 **Add a check:** put a script `policies/<gp-id>_<name>.py` that exits 1 with a clear message on a bad contract; the CI runs every `policies/*.py`. Each new check must come with a bad example that makes it fail (show it at the council).

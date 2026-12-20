@@ -72,8 +72,8 @@ One line per point: issue or PR link · outcome (adopted / rejected / postponed)
 |---|---|---|
 | | | |
 
-## Escalations to Thibaut
+## Decided by the governance pair (only when the council could not agree)
 <!-- EXAMPLE
-E-mail `[Mesh A] BLOCKING: a_air lost its source` sent on 2027-02-02 by a_governance; answer pasted in issue #19 on 2027-02-03.
+Issue #20, column `postcode` in `zones`: 2 / 2 / 0, no majority, a_health blocked since 29/01 → a_governance decides: added in `zones` 1.1.0, because it breaks nobody. The next council may change it.
 -->
-None, or: e-mail `[Mesh X] BLOCKING: <topic>` sent on <date> by <pair>; answer pasted here and in the issue once received.
+None, or: issue · vote · what the governance pair decides and why.
