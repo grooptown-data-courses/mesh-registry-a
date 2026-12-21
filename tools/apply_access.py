@@ -282,6 +282,14 @@ def selftest():
     case("second run: nothing to do", rc == 0 and len(bq.calls) == n, out)
     rc, out = go(bq, {})
     case("entry removed from the file: the right is removed", rc == 0 and bq.readers("a_energy") == [] and "+0 / -2" in out, out)
+    bq = Fake(); bq.ds["grp_a_air_out"]["access"].append(user("a_air3", "WRITER"))        # a_air is the trio of an odd class
+    rc, out = go(bq, air)
+    case("consumer is a trio: its three members read grp_a_energy_out",
+         rc == 0 and bq.readers("a_energy") == ["a_air1", "a_air2", "a_air3"] and "+3 / -0" in out, out)
+    bq.ds["grp_a_air_out"]["access"].remove(user("a_air3", "WRITER"))                       # one member leaves the trio
+    rc, out = go(bq, air)
+    case("a trio member no longer writes its dataset: their read right is removed at the next run",
+         rc == 0 and bq.readers("a_energy") == ["a_air1", "a_air2"] and "+0 / -1" in out, out)
     bq = Fake(); bq.race = 1
     rc, out = go(bq, air)
     case("dataset changed by somebody meanwhile (412): read again, then done", rc == 0 and bq.readers("a_energy") == ["a_air1", "a_air2"], out)
