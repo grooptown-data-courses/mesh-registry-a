@@ -2,6 +2,8 @@
 # Invented pair a_energy of Mesh A, real open data. It passes the registry CI as it is (tools/selftest.py proves it).
 # How to use it: copy it to products/<your pair id>/<name>.odcs.yaml, then replace every value by yours. The CI ignores
 # this file because its name does not end with .odcs.yaml.
+# The code of this product lives in its own public repository: mesh-a-data-product-energy-hourly
+# (= mesh-<mesh letter>-data-product- + the contract name in kebab case; brief §3.2, "Repository names").
 apiVersion: v3.2.0                         # required, do not change
 kind: DataContract                         # required, do not change
 id: 5d0c7f0e-6f0b-4b39-8f0a-2a1b7c9e4d10   # required, unique: python3 -c "import uuid; print(uuid.uuid4())"

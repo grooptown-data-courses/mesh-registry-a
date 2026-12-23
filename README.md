@@ -25,6 +25,12 @@ SCORECARD.md                       the mesh scorecard, written by the governance
 .github/                           the workflows `registry` (CI) and `grant-access` + issue templates: access request, change request, incident
 ```
 
+**What is not in it:** code. The registry holds declarations only and keeps the CI the teacher gave it. Each product
+lives in its own public repository **`mesh-<x>-data-product-<product>`** (`<x>` = the mesh letter, `<product>` = the
+contract name in kebab case: contract `energy_hourly` → `mesh-a-data-product-energy-hourly`), and the shared CI, the
+product template, the conventions and the onboarding guide of the platform pair live in **`mesh-<x>-platform`**
+(governance code that does not fit here, if any: `mesh-<x>-governance`). These names are set by the teacher (brief §3.2).
+
 Your **pair id** is `<mesh letter>_<slug>`, lowercase, for example `a_energy` or `c_governance`. It is also the stem
 of your warehouse dataset (underscores, because BigQuery dataset names cannot contain hyphens).
 
