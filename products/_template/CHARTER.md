@@ -15,6 +15,7 @@ Public repository: GitHub logins only, no e-mail, no phone number, no surname.*
 | Domain or service | electricity consumption of the French regions, hour by hour |
 | Members (GitHub logins) | `@student-a`, `@student-b` |
 | Council delegate until M2 | `@student-a` |
+| Our repositories | `mesh-a-data-product-energy-hourly` (one per product; a platform pair: `mesh-a-platform`) |
 -->
 | | |
 |---|---|
@@ -23,6 +24,7 @@ Public repository: GitHub logins only, no e-mail, no phone number, no surname.*
 | Domain or service | <one line: the part of the world you own, or the service you run for your mesh> |
 | Members (GitHub logins) | `@<login 1>`, `@<login 2>` (the trio of an odd class adds `, @<login 3>`) |
 | Council delegate until M2 | `@<login>` (then you alternate) |
+| Our repositories | `mesh-<x>-data-product-<product>`, one per product (platform pair: `mesh-<x>-platform`; governance pair, optional: `mesh-<x>-governance`); names set by the brief §3.2 |
 
 ## 2. Who owns what
 Each item has **one owner** (the other reviews; in a trio, one of the two others). Change the rows to fit your track.
